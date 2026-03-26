@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lahore Race Club — LRC</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-light:#F0D080;--gold-dark:#8B6914;--green:#0A3D1F;--green-mid:#145228;--green-light:#1E6B38;--red:#C0392B;--red-light:#E74C3C;--cream:#F5EDD6;--dark:#050F08;--card-bg:#0D2818;--border:#2A5C3A;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Rajdhani',sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,rgba(201,168,76,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(20,82,40,.3) 0%,transparent 60%);}
+/* NAV */
+nav{background:linear-gradient(135deg,#0A2010,#051208);border-bottom:2px solid var(--gold-dark);padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 4px 30px rgba(0,0,0,.8);}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:16px;}
+.logo-block{display:flex;align-items:center;gap:14px;}
+.logo-emblem{width:52px;height:52px;background:radial-gradient(circle,var(--gold),var(--gold-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid var(--gold-light);box-shadow:0 0 20px rgba(201,168,76,.4);animation:pulse 4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(201,168,76,.4);}50%{box-shadow:0 0 35px rgba(201,168,76,.7);}}
+.logo-text h1{font-family:'Cinzel',serif;font-size:20px;font-weight:900;color:var(--gold);letter-spacing:2px;line-height:1;text-shadow:0 0 20px rgba(201,168,76,.5);}
+.logo-text p{font-size:10px;color:rgba(201,168,76,.6);letter-spacing:4px;margin-top:2px;}
+.nav-links{display:flex;gap:8px;align-items:center;}
+.nav-btn{background:none;border:1px solid rgba(42,92,58,.6);color:var(--cream);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;padding:7px 16px;border-radius:4px;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;}
+.nav-btn:hover{border-color:var(--gold);color:var(--gold);}
+.nav-btn.active{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold);}
+.live-badge{background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:3px;display:flex;align-items:center;gap:6px;animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.6;}}
+.live-dot{width:7px;height:7px;background:#fff;border-radius:50%;}
+/* AUTH MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.auth-modal{background:linear-gradient(135deg,#0A2010,#051208);border:2px solid var(--gold-dark);border-radius:12px;padding:32px;width:380px;max-width:95vw;box-shadow:0 0 60px rgba(201,168,76,.2);}
+.auth-title{font-family:'Cinzel',serif;font-size:20px;color:var(--gold);font-weight:900;margin-bottom:4px;letter-spacing:2px;}
+.auth-sub{font-size:13px;color:rgba(245,237,214,.5);margin-bottom:24px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;color:rgba(201,168,76,.7);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.field input{width:100%;background:rgba(5,15,8,.9);border:1px solid var(--border);border-radius:5px;color:var(--cream);font-family:'Rajdhani',sans-serif;font-size:15px;padding:10px 14px;outline:none;transition:border-color .2s;}
+.field input:focus{border-color:var(--gold);}
+.auth-btn{width:100%;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-dark));border:none;color:var(--dark);font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:2px;padding:12px;border-radius:5px;cursor:pointer;margin-top:8px;transition:all .2s;}
+.auth-btn:hover{background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--gold));}
+.auth-switch{text-align:center;margin-top:16px;font-size:13px;color:rgba(245,237,214,.5);}
+.auth-switch a{color:var(--gold);cursor:pointer;text-decoration:none;}
+.auth-close{float:right;background:none;border:none;color:rgba(245,237,214,.4);font-size:22px;cursor:pointer;line-height:1;}
+.auth-close:hover{color:var(--red-light);}
+.err-msg{background:rgba(192,57,43,.2);border:1px solid var(--red);border-radius:4px;color:var(--red-light);font-size:12px;padding:8px 12px;margin-bottom:12px;display:none;}
+/* RACE TIMER BAR */
+.race-timer-bar{background:linear-gradient(90deg,var(--green),#0C2A14);border-bottom:1px solid var(--border);padding:8px 24px;}
+.race-timer-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.race-label{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);font-weight:700;letter-spacing:1px;}
+.race-num-badge{background:var(--gold);color:var(--dark);font-size:12px;font-weight:700;padding:2px 10px;border-radius:2px;}
+.countdown-time{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--gold-light);letter-spacing:3px;text-shadow:0 0 15px rgba(240,208,128,.5);}
+.countdown-time.urgent{color:var(--red-light);animation:flash .5s ease-in-out infinite;}
+@keyframes flash{0%,100%{opacity:1;}50%{opacity:.5;}}
+.bet-status-badge{font-size:12px;font-weight:700;letter-spacing:2px;padding:4px 14px;border-radius:3px;text-transform:uppercase;}
+.bet-status-badge.open{background:rgba(30,107,56,.4);color:#4CAF50;border:1px solid #4CAF50;}
+.bet-status-badge.closed{background:rgba(192,57,43,.3);color:var(--red-light);border:1px solid var(--red-light);}
+/* PROGRESS */
+.race-progress{height:3px;background:rgba(255,255,255,.1);overflow:hidden;}
+.race-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));transition:width 1s linear;}
+/* TICKER */
+.ticker-bar{background:rgba(5,10,7,.9);border-bottom:1px solid var(--border);padding:7px 0;overflow:hidden;}
+.ticker-inner{display:flex;gap:32px;animation:scroll 25s linear infinite;white-space:nowrap;}
+@keyframes scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;font-size:12px;}
+.ticker-name{color:rgba(245,237,214,.6);font-weight:600;}
+.ticker-odds{font-family:'Cinzel',serif;font-weight:700;color:var(--gold);}
+.ticker-chg.up{color:#4CAF50;}.ticker-chg.down{color:var(--red-light);}
+/* MAIN */
+.main{max-width:1400px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 340px;gap:24px;}
+.section-title{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold-dark),transparent);}
+/* RUNNERS */
+.runners-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.runners-header{background:linear-gradient(90deg,#0A2810,#0D3518);padding:12px 20px;border-bottom:1px solid var(--gold-dark);display:grid;grid-template-columns:40px 1fr 80px 80px 80px 110px 120px;gap:8px;font-size:11px;font-weight:700;color:rgba(201,168,76,.7);letter-spacing:2px;text-transform:uppercase;}
+.runner-row{display:grid;grid-template-columns:40px 1fr 80px 80px 80px 110px 120px;gap:8px;padding:13px 20px;border-bottom:1px solid rgba(42,92,58,.4);align-items:center;transition:background .2s;position:relative;}
+.runner-row:hover{background:rgba(30,107,56,.1);}
+.runner-row.fav::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
+.runner-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+.horse-name{font-size:14px;font-weight:700;color:var(--cream);font-family:'Cinzel',serif;}
+.horse-detail{font-size:11px;color:rgba(245,237,214,.5);margin-top:2px;}
+.runner-stat{font-size:13px;font-weight:600;color:rgba(245,237,214,.8);text-align:center;}
+.form-dots{display:flex;gap:3px;justify-content:center;}
+.fd{width:11px;height:11px;border-radius:50%;font-size:7px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;}
+.fd.W{background:#27ae60;}.fd.P{background:#f39c12;}.fd.L{background:rgba(255,255,255,.15);}
+.odds-cell{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.odds-val{font-family:'Cinzel',serif;font-size:20px;font-weight:900;transition:all .4s;min-width:60px;text-align:center;}
+.odds-val.up{color:#4CAF50;text-shadow:0 0 10px rgba(76,175,80,.7);animation:oUp .6s ease;}
+.odds-val.down{color:var(--red-light);text-shadow:0 0 10px rgba(231,76,60,.7);animation:oDn .6s ease;}
+.odds-val.neutral{color:var(--gold-light);}
+@keyframes oUp{0%{transform:scale(1.3);background:rgba(76,175,80,.2);border-radius:4px;}100%{transform:scale(1);background:transparent;}}
+@keyframes oDn{0%{transform:scale(1.3);background:rgba(231,76,60,.2);border-radius:4px;}100%{transform:scale(1);background:transparent;}}
+.odds-arrow{font-size:10px;height:12px;display:flex;align-items:center;}
+.odds-arrow.up{color:#4CAF50;}.odds-arrow.down{color:var(--red-light);}
+.bet-btn{background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-dark));border:none;color:var(--dark);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;padding:8px 14px;border-radius:4px;cursor:pointer;transition:all .2s;width:100%;text-transform:uppercase;box-shadow:0 2px 8px rgba(201,168,76,.3);}
+.bet-btn:hover:not(:disabled){background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--gold));transform:translateY(-1px);}
+.bet-btn:disabled{opacity:.3;cursor:not-allowed;}
+.vol-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-top:3px;}
+.vol-fill{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:2px;transition:width 1s ease;}
+/* NO RACE */
+.no-race{text-align:center;padding:60px 20px;color:rgba(245,237,214,.3);}
+.no-race h3{font-family:'Cinzel',serif;font-size:20px;margin-bottom:8px;color:rgba(201,168,76,.3);}
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:20px;}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.card-header{background:linear-gradient(90deg,#0A2810,#0D3518);padding:13px 16px;border-bottom:1px solid var(--gold-dark);font-family:'Cinzel',serif;font-size:12px;color:var(--gold);font-weight:700;letter-spacing:2px;display:flex;justify-content:space-between;align-items:center;}
+.card-body{padding:16px;}
+/* BET SLIP */
+.slip-empty{text-align:center;padding:24px 0;color:rgba(245,237,214,.3);font-size:13px;}
+.slip-item{background:rgba(20,82,40,.2);border:1px solid var(--border);border-radius:6px;padding:11px;margin-bottom:10px;position:relative;animation:slipIn .3s ease;}
+@keyframes slipIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.slip-horse{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--cream);}
+.slip-type{font-size:11px;color:var(--gold);letter-spacing:1px;margin-top:2px;}
+.slip-odds{font-size:16px;font-weight:700;color:var(--gold-light);font-family:'Cinzel',serif;margin-top:5px;}
+.slip-note{font-size:10px;color:rgba(231,76,60,.8);margin-top:2px;}
+.slip-rm{position:absolute;top:8px;right:8px;background:none;border:none;color:rgba(245,237,214,.3);cursor:pointer;font-size:16px;line-height:1;transition:color .2s;}
+.slip-rm:hover{color:var(--red-light);}
+.stake-label{font-size:11px;color:rgba(245,237,214,.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.stake-input{width:100%;background:rgba(5,15,8,.9);border:1px solid var(--border);border-radius:4px;color:var(--cream);font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;padding:9px 12px;outline:none;transition:border-color .2s;}
+.stake-input:focus{border-color:var(--gold);}
+.quick-stakes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;}
+.qs-btn{background:rgba(30,107,56,.2);border:1px solid rgba(42,92,58,.6);color:var(--gold);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;padding:5px 2px;border-radius:3px;cursor:pointer;transition:all .2s;text-align:center;}
+.qs-btn:hover{background:rgba(201,168,76,.15);border-color:var(--gold);}
+.potential-return{background:rgba(20,82,40,.3);border:1px solid rgba(42,92,58,.5);border-radius:4px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;}
+.pr-label{font-size:12px;color:rgba(245,237,214,.6);}
+.pr-value{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:#4CAF50;}
+.place-btn{width:100%;background:linear-gradient(135deg,#1a5c2a,#27ae60,#1a5c2a);border:1px solid #27ae60;color:#fff;font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:2px;padding:12px;border-radius:5px;cursor:pointer;margin-top:10px;transition:all .2s;text-transform:uppercase;box-shadow:0 4px 16px rgba(39,174,96,.3);}
+.place-btn:hover:not(:disabled){background:linear-gradient(135deg,#27ae60,#2ecc71,#27ae60);transform:translateY(-1px);}
+.place-btn:disabled{opacity:.4;cursor:not-allowed;}
+.login-prompt{text-align:center;padding:12px;font-size:13px;color:rgba(245,237,214,.5);}
+.login-prompt a{color:var(--gold);cursor:pointer;}
+/* RECENT BETS */
+.rb-list{max-height:220px;overflow-y:auto;padding:6px 0;}
+.rb-list::-webkit-scrollbar{width:4px;}.rb-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.rb-item{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid rgba(42,92,58,.2);font-size:12px;animation:rbIn .4s ease;}
+@keyframes rbIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.rb-horse{font-weight:700;color:var(--cream);font-family:'Cinzel',serif;font-size:11px;}
+.rb-time{font-size:10px;color:rgba(245,237,214,.3);margin-top:1px;}
+.rb-stake{color:var(--gold);font-weight:700;}
+/* RESULT MODAL */
+.result-modal{background:linear-gradient(135deg,#0A2010,#051208);border:2px solid var(--gold);border-radius:12px;padding:32px;max-width:460px;width:90%;text-align:center;box-shadow:0 0 60px rgba(201,168,76,.3);animation:mIn .4s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:scale(1);}}
+.result-title{font-family:'Cinzel',serif;font-size:24px;font-weight:900;color:var(--gold);margin-bottom:8px;letter-spacing:2px;}
+.result-winner{font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--cream);margin:16px 0;}
+.result-close{margin-top:24px;background:var(--gold);border:none;color:var(--dark);font-family:'Cinzel',serif;font-size:13px;font-weight:700;letter-spacing:2px;padding:10px 32px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.result-close:hover{background:var(--gold-light);}
+/* TOAST */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:8px;}
+.toast{background:#0A2810;border:1px solid var(--gold-dark);border-left:4px solid var(--gold);color:var(--cream);padding:12px 16px;border-radius:6px;font-size:13px;min-width:270px;box-shadow:0 4px 20px rgba(0,0,0,.6);animation:tIn .3s ease,tOut .3s ease 3.5s forwards;}
+.toast.win{border-left-color:#27ae60;}.toast.loss{border-left-color:var(--red-light);}
+.toast-t{font-weight:700;font-family:'Cinzel',serif;margin-bottom:2px;color:var(--gold);}
+@keyframes tIn{from{opacity:0;transform:translateX(100%);}to{opacity:1;transform:translateX(0);}}
+@keyframes tOut{from{opacity:1;}to{opacity:0;pointer-events:none;}}
+/* USER BAR */
+.user-bar{display:flex;align-items:center;gap:10px;}
+.user-chip{background:rgba(20,82,40,.5);border:1px solid var(--gold-dark);padding:5px 12px;border-radius:20px;font-size:12px;color:var(--gold);}
+.logout-btn{background:none;border:1px solid rgba(192,57,43,.5);color:rgba(231,76,60,.7);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;padding:5px 12px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{border-color:var(--red-light);color:var(--red-light);}
+@media(max-width:900px){.main{grid-template-columns:1fr;}.runners-header,.runner-row{grid-template-columns:32px 1fr 70px 70px 70px;}.runners-header>*:nth-child(6),.runners-header>*:nth-child(7),.runner-row>*:nth-child(6),.runner-row>*:nth-child(7){display:none;}}
+@media(max-width:600px){.runners-header,.runner-row{grid-template-columns:28px 1fr 60px 80px;}.runners-header>*:nth-child(4),.runners-header>*:nth-child(5),.runner-row>*:nth-child(4),.runner-row>*:nth-child(5){display:none;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo-block">
+      <div class="logo-emblem">🏇</div>
+      <div class="logo-text">
+        <h1>LAHORE RACE CLUB</h1>
+        <p>LRC &nbsp;·&nbsp; Est. 1958 &nbsp;·&nbsp; Lahore</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <div id="auth-area">
+        <button class="nav-btn" onclick="openLogin()">LOGIN</button>
+        <button class="nav-btn" onclick="openRegister()" style="margin-left:6px;">REGISTER</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- RACE PROGRESS -->
+<div class="race-progress"><div class="race-progress-fill" id="prog" style="width:0%"></div></div>
+
+<!-- RACE TIMER -->
+<div class="race-timer-bar">
+  <div class="race-timer-inner">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="race-label">RACE</span>
+      <span class="race-num-badge" id="race-num">—</span>
+      <span style="color:rgba(245,237,214,.4)">|</span>
+      <span style="font-size:13px;color:rgba(245,237,214,.7)" id="race-name">No active race</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:12px;color:rgba(245,237,214,.5);">POST TIME</span>
+      <span class="countdown-time" id="countdown">—:——</span>
+    </div>
+    <span class="bet-status-badge open" id="bet-status">BETTING OPEN</span>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="ticker"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- LEFT -->
+  <div>
+    <div class="section-title">🏁 RUNNERS & LIVE ODDS</div>
+    <div class="runners-card">
+      <div class="runners-header">
+        <div>#</div><div>HORSE / JOCKEY</div>
+        <div style="text-align:center">WT</div>
+        <div style="text-align:center">FORM</div>
+        <div style="text-align:center">POOL</div>
+        <div style="text-align:center">WIN ODDS</div>
+        <div style="text-align:center">BET</div>
+      </div>
+      <div id="runners-wrap"></div>
+    </div>
+  </div>
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <!-- BET SLIP -->
+    <div class="card">
+      <div class="card-header">
+        <span>BET SLIP</span>
+        <span id="slip-count" style="background:var(--gold);color:var(--dark);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">0</span>
+      </div>
+      <div class="card-body" id="slip-body">
+        <div class="slip-empty">🎫 Select a horse to bet</div>
+      </div>
+    </div>
+    <!-- RECENT BETS -->
+    <div class="card">
+      <div class="card-header">📋 RECENT BETS</div>
+      <div class="rb-list" id="rb-list">
+        <div style="text-align:center;padding:20px;color:rgba(245,237,214,.3);font-size:12px;">No bets yet</div>
+      </div>
+    </div>
+    <!-- MY BETS (logged in) -->
+    <div class="card" id="my-bets-card" style="display:none;">
+      <div class="card-header">👤 MY BETS</div>
+      <div class="rb-list" id="my-bets-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal">
+  <div class="auth-modal">
+    <button class="auth-close" onclick="closeModals()">×</button>
+    <div class="auth-title">WELCOME BACK</div>
+    <div class="auth-sub">Sign in to your LRC account</div>
+    <div class="err-msg" id="login-err"></div>
+    <div class="field"><label>Username</label><input type="text" id="login-user" placeholder="your_username"></div>
+    <div class="field"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+    <button class="auth-btn" onclick="doLogin()">SIGN IN</button>
+    <div class="auth-switch">Don't have an account? <a onclick="openRegister()">Register here</a></div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="reg-modal">
+  <div class="auth-modal">
+    <button class="auth-close" onclick="closeModals()">×</button>
+    <div class="auth-title">JOIN LRC</div>
+    <div class="auth-sub">Create your account to start betting</div>
+    <div class="err-msg" id="reg-err"></div>
+    <div class="field"><label>Full Name</label><input type="text" id="reg-name" placeholder="Muhammad Ali"></div>
+    <div class="field"><label>Username</label><input type="text" id="reg-user" placeholder="choose_username"></div>
+    <div class="field"><label>Password</label><input type="password" id="reg-pass" placeholder="min 6 characters"></div>
+    <button class="auth-btn" onclick="doRegister()">CREATE ACCOUNT</button>
+    <div class="auth-switch">Already have an account? <a onclick="openLogin()">Sign in</a></div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-overlay" id="result-modal">
+  <div class="result-modal">
+    <div style="font-size:48px;margin-bottom:12px">🏆</div>
+    <div class="result-title">RACE RESULT</div>
+    <div style="color:rgba(245,237,214,.5);font-size:13px;letter-spacing:2px;">WINNER</div>
+    <div class="result-winner" id="result-winner">—</div>
+    <div id="result-detail" style="font-size:13px;color:rgba(245,237,214,.6);margin-bottom:6px;"></div>
+    <button class="result-close" onclick="closeResult()">NEXT RACE →</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ========== STORAGE HELPERS ==========
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+// ========== INIT DATA ==========
+function initData() {
+  if (!LS.get('lrc_users')) {
+    LS.set('lrc_users', [{ name:'Admin', username:'admin', password:'admin123', role:'admin', balance:100000, bets:[] }]);
+  }
+  if (!LS.get('lrc_races')) LS.set('lrc_races', []);
+  if (!LS.get('lrc_global_bets')) LS.set('lrc_global_bets', []);
+}
+
+// ========== STATE ==========
+let currentUser = null;
+let activeRace = null;
+let betSlip = {};
+let countdown = 0;
+let raceDuration = 0;
+let bettingOpen = true;
+let odds = {};
+let prevOdds = {};
+let oddsDir = {};
+let betPool = {};
+let countdownTimer = null;
+let oddsTimer = null;
+let simTimer = null;
+
+// ========== AUTH ==========
+function openLogin() { closeModals(); document.getElementById('login-modal').classList.add('show'); }
+function openRegister() { closeModals(); document.getElementById('reg-modal').classList.add('show'); }
+function closeModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+  document.getElementById('login-err').style.display='none';
+  document.getElementById('reg-err').style.display='none';
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  const users = LS.get('lrc_users') || [];
+  const user = users.find(x => x.username===u && x.password===p);
+  if (!user) { showErr('login-err','Invalid username or password'); return; }
+  currentUser = user;
+  LS.set('lrc_session', u);
+  closeModals();
+  renderAuthArea();
+  renderSlip();
+  toast('Welcome back!', user.name + ' — Balance: ₨' + user.balance?.toLocaleString(), 'win');
+  if (user.role==='admin') document.getElementById('auth-area').innerHTML += ' <a href="admin.html" class="nav-btn" style="margin-left:6px;">⚙ ADMIN</a>';
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const u = document.getElementById('reg-user').value.trim();
+  const p = document.getElementById('reg-pass').value.trim();
+  if (!name||!u||!p) { showErr('reg-err','All fields are required'); return; }
+  if (p.length < 6) { showErr('reg-err','Password must be at least 6 characters'); return; }
+  const users = LS.get('lrc_users') || [];
+  if (users.find(x=>x.username===u)) { showErr('reg-err','Username already taken'); return; }
+  const newUser = { name, username:u, password:p, role:'user', balance:10000, bets:[] };
+  users.push(newUser);
+  LS.set('lrc_users', users);
+  currentUser = newUser;
+  LS.set('lrc_session', u);
+  closeModals();
+  renderAuthArea();
+  toast('Account Created!', 'Welcome ' + name + ' · ₨10,000 bonus credit!', 'win');
+}
+
+function doLogout() {
+  currentUser = null;
+  LS.set('lrc_session', null);
+  renderAuthArea();
+  renderSlip();
+  betSlip = {};
+  toast('Logged Out', 'See you at the races!', '');
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function renderAuthArea() {
+  const area = document.getElementById('auth-area');
+  if (currentUser) {
+    area.innerHTML = `<div class="user-bar">
+      <div class="user-chip">👤 ${currentUser.name} &nbsp;·&nbsp; <strong>₨${(currentUser.balance||0).toLocaleString()}</strong></div>
+      ${currentUser.role==='admin'?'<a href="admin.html" class="nav-btn">⚙ ADMIN</a>':''}
+      <button class="logout-btn" onclick="doLogout()">LOGOUT</button>
+    </div>`;
+  } else {
+    area.innerHTML = `<button class="nav-btn" onclick="openLogin()">LOGIN</button>
+      <button class="nav-btn" onclick="openRegister()" style="margin-left:6px;">REGISTER</button>`;
+  }
+}
+
+// ========== RACE ENGINE ==========
+function loadActiveRace() {
+  const races = LS.get('lrc_races') || [];
+  activeRace = races.find(r => r.status === 'active') || null;
+  if (!activeRace) {
+    renderNoRace();
+    return;
+  }
+  // Init odds from race data
+  activeRace.horses.forEach(h => {
+    if (!odds[h.id]) { odds[h.id] = h.odds; prevOdds[h.id] = h.odds; oddsDir[h.id] = 'neutral'; betPool[h.id] = h.pool || 20; }
+  });
+  document.getElementById('race-num').textContent = activeRace.number || '1';
+  document.getElementById('race-name').textContent = activeRace.name || 'Race';
+  if (!countdownTimer) startCountdown();
+  if (!oddsTimer) oddsTimer = setInterval(updateOdds, 2500);
+  if (!simTimer) simTimer = setInterval(simBet, 900);
+  renderRunners();
+  renderTicker();
+}
+
+function renderNoRace() {
+  document.getElementById('race-num').textContent = '—';
+  document.getElementById('race-name').textContent = 'No active race — check back soon';
+  document.getElementById('countdown').textContent = '—:——';
+  document.getElementById('runners-wrap').innerHTML = `<div class="no-race"><h3>🏇 No Race Currently Active</h3><p>The admin will start the next race soon.</p></div>`;
+  clearInterval(countdownTimer); clearInterval(oddsTimer); clearInterval(simTimer);
+  countdownTimer=oddsTimer=simTimer=null;
+}
+
+function startCountdown() {
+  countdown = activeRace.postTime || 180;
+  raceDuration = countdown;
+  bettingOpen = true;
+  document.getElementById('bet-status').className = 'bet-status-badge open';
+  document.getElementById('bet-status').textContent = 'BETTING OPEN';
+  countdownTimer = setInterval(() => {
+    const el = document.getElementById('countdown');
+    const m = Math.floor(countdown/60), s = countdown%60;
+    el.textContent = m+':'+(s+'').padStart(2,'0');
+    el.className = 'countdown-time'+(countdown<=30?' urgent':'');
+    document.getElementById('prog').style.width = ((raceDuration-countdown)/raceDuration*100)+'%';
+    if (countdown<=60 && bettingOpen) {
+      bettingOpen = false;
+      document.getElementById('bet-status').className = 'bet-status-badge closed';
+      document.getElementById('bet-status').textContent = 'BETTING CLOSED';
+      renderRunners();
+      toast('🔒 Betting Closed','No more bets for Race '+activeRace.number,'');
+    }
+    if (countdown<=0) { clearInterval(countdownTimer); countdownTimer=null; finishRace(); }
+    countdown--;
+  }, 1000);
+}
+
+function finishRace() {
+  // Weighted random winner
+  const horses = activeRace.horses;
+  const weights = horses.map(h => 1/odds[h.id]);
+  const total = weights.reduce((a,b)=>a+b,0);
+  let r = Math.random()*total, winner = horses[0];
+  for (let i=0;i<horses.length;i++) { r-=weights[i]; if(r<=0){winner=horses[i];break;} }
+  document.getElementById('result-winner').textContent = winner.name;
+  document.getElementById('result-detail').textContent = `Jockey: ${winner.jockey||'—'} · Odds: ${odds[winner.id]?.toFixed(1)} · Race ${activeRace.number}`;
+  document.getElementById('result-modal').classList.add('show');
+  // Settle bets
+  if (currentUser) {
+    const users = LS.get('lrc_users')||[];
+    const u = users.find(x=>x.username===currentUser.username);
+    if (u) {
+      (u.bets||[]).filter(b=>b.raceId===activeRace.id&&b.settled===false).forEach(b=>{
+        if (b.horseId===winner.id) {
+          const ret = Math.round(b.stake * odds[winner.id]);
+          u.balance = (u.balance||0)+ret;
+          b.result='win'; b.return=ret;
+          toast('🎉 YOU WON!',winner.name+' wins! Return: ₨'+ret.toLocaleString(),'win');
+        } else { b.result='loss'; b.return=0; }
+        b.settled=true;
+      });
+      LS.set('lrc_users',users);
+      currentUser = u;
+      renderAuthArea();
+    }
+  }
+  // Mark race finished
+  const races = LS.get('lrc_races')||[];
+  const ri = races.findIndex(r=>r.id===activeRace.id);
+  if (ri>=0) { races[ri].status='finished'; races[ri].winner=winner.id; LS.set('lrc_races',races); }
+  clearInterval(oddsTimer); clearInterval(simTimer); oddsTimer=simTimer=null;
+  betSlip={};
+}
+
+function closeResult() {
+  document.getElementById('result-modal').classList.remove('show');
+  activeRace = null;
+  odds={}; prevOdds={}; oddsDir={}; betPool={};
+  setTimeout(()=>loadActiveRace(),500);
+}
+
+// ========== ODDS ENGINE ==========
+function updateOdds() {
+  if (!activeRace) return;
+  const total = Object.values(betPool).reduce((a,b)=>a+b,0);
+  activeRace.horses.forEach(h => {
+    prevOdds[h.id] = odds[h.id];
+    const share = betPool[h.id]/total;
+    let nOdds = Math.max(1.1, Math.min(50, (1/share)*0.84 + (Math.random()-.48)*.3));
+    nOdds = parseFloat(nOdds.toFixed(1));
+    odds[h.id] = nOdds;
+    oddsDir[h.id] = nOdds > prevOdds[h.id]+0.05 ? 'up' : nOdds < prevOdds[h.id]-0.05 ? 'down' : 'neutral';
+    const oel = document.getElementById('ov-'+h.id);
+    const ael = document.getElementById('oa-'+h.id);
+    if (oel) { oel.className='odds-val '+oddsDir[h.id]; oel.textContent=nOdds.toFixed(1); }
+    if (ael) { ael.className='odds-arrow '+oddsDir[h.id]; ael.textContent=oddsDir[h.id]==='up'?'▲':oddsDir[h.id]==='down'?'▼':''; }
+  });
+  renderTicker();
+  if (Object.keys(betSlip).length) renderSlip();
+}
+
+function simBet() {
+  if (!activeRace||!bettingOpen) return;
+  const h = activeRace.horses[Math.floor(Math.random()*activeRace.horses.length)];
+  betPool[h.id] = (betPool[h.id]||10) + Math.random()*15+1;
+  const gBets = LS.get('lrc_global_bets')||[];
+  gBets.unshift({horse:h.name,stake:Math.floor(Math.random()*5000+500),time:new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}),race:activeRace.number});
+  LS.set('lrc_global_bets',gBets.slice(0,30));
+  renderGlobalBets();
+}
+
+// ========== RENDER ==========
+function renderRunners() {
+  const wrap = document.getElementById('runners-wrap');
+  if (!activeRace) { wrap.innerHTML='<div class="no-race"><h3>🏇 No Race Active</h3><p>Check back soon.</p></div>'; return; }
+  const total = Object.values(betPool).reduce((a,b)=>a+b,0);
+  const favId = activeRace.horses.reduce((a,b)=>odds[a.id]<odds[b.id]?a:b).id;
+  const COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#c0392b','#34495e','#e91e63'];
+  wrap.innerHTML = activeRace.horses.map((h,i)=>{
+    const pct = total>0?Math.round((betPool[h.id]||0)/total*100):0;
+    const dir = oddsDir[h.id]||'neutral';
+    const isFav = h.id===favId;
+    const inSlip = betSlip[h.id];
+    const form = (h.form||'LPLW').split('');
+    return `<div class="runner-row${isFav?' fav':''}">
+      <div class="runner-num" style="background:${COLORS[i%COLORS.length]}">${h.number||i+1}</div>
+      <div>
+        <div class="horse-name">${h.name}${isFav?' <span style="font-size:10px;color:var(--gold)">FAV</span>':''}</div>
+        <div class="horse-detail">J: ${h.jockey||'—'} &nbsp;·&nbsp; T: ${h.trainer||'—'}</div>
+      </div>
+      <div class="runner-stat">${h.weight||'55'}kg</div>
+      <div class="runner-stat"><div class="form-dots">${form.map(f=>`<div class="fd ${f}" title="${f}">${f}</div>`).join('')}</div></div>
+      <div class="runner-stat">
+        <div style="font-size:12px;font-weight:700;color:var(--gold)">${pct}%</div>
+        <div class="vol-bar"><div class="vol-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="odds-cell">
+        <div class="odds-val ${dir}" id="ov-${h.id}">${(odds[h.id]||h.odds||5).toFixed(1)}</div>
+        <div class="odds-arrow ${dir}" id="oa-${h.id}">${dir==='up'?'▲':dir==='down'?'▼':''}</div>
+      </div>
+      <div>
+        <button class="bet-btn" onclick="addSlip('${h.id}')" ${(!bettingOpen||inSlip)?'disabled':''} id="bb-${h.id}">
+          ${inSlip?'✓ ADDED':'BET WIN'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTicker() {
+  if (!activeRace) return;
+  const COLORS=['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#c0392b'];
+  let html='';
+  for(let j=0;j<2;j++) activeRace.horses.forEach((h,i)=>{
+    const d=oddsDir[h.id]||'neutral';
+    html+=`<span class="ticker-item"><span style="color:${COLORS[i%COLORS.length]}">●</span><span class="ticker-name">${h.name}</span><span class="ticker-odds">${(odds[h.id]||h.odds).toFixed(1)}</span><span class="ticker-chg ${d}">${d==='up'?'▲':d==='down'?'▼':'—'}</span></span><span style="color:rgba(201,168,76,.3);font-size:16px">|</span>`;
+  });
+  document.getElementById('ticker').innerHTML=html;
+}
+
+function renderGlobalBets() {
+  const list = document.getElementById('rb-list');
+  const bets = (LS.get('lrc_global_bets')||[]).slice(0,8);
+  if (!bets.length) { list.innerHTML='<div style="text-align:center;padding:20px;color:rgba(245,237,214,.3);font-size:12px;">No bets yet</div>'; return; }
+  list.innerHTML = bets.map(b=>`<div class="rb-item"><div><div class="rb-horse">${b.horse}</div><div class="rb-time">${b.time} · Race ${b.race}</div></div><div class="rb-stake">₨${b.stake.toLocaleString()}</div></div>`).join('');
+}
+
+// ========== BET SLIP ==========
+function addSlip(id) {
+  if (!bettingOpen) return;
+  if (!currentUser) { openLogin(); toast('Login Required','Please login to place bets',''); return; }
+  const h = activeRace.horses.find(x=>x.id==id);
+  betSlip[id] = { horse:h, odds:odds[id]||h.odds };
+  toast('Added to Slip', h.name+' · WIN','');
+  renderSlip();
+  renderRunners();
+}
+
+function removeSlip(id) { delete betSlip[id]; renderSlip(); renderRunners(); }
+
+function renderSlip() {
+  const body = document.getElementById('slip-body');
+  document.getElementById('slip-count').textContent = Object.keys(betSlip).length;
+  if (!Object.keys(betSlip).length) {
+    body.innerHTML='<div class="slip-empty">🎫 Select a horse to bet</div>';
+    return;
+  }
+  if (!currentUser) { body.innerHTML='<div class="login-prompt">Please <a onclick="openLogin()">login</a> to place bets</div>'; return; }
+  const items = Object.entries(betSlip).map(([id,s])=>{
+    const cur = odds[id]||s.odds;
+    const changed = Math.abs(cur-s.odds)>0.1;
+    return `<div class="slip-item"><button class="slip-rm" onclick="removeSlip('${id}')">×</button>
+      <div class="slip-horse">${s.horse.name}</div>
+      <div class="slip-type">WIN · Race ${activeRace?.number||'—'}</div>
+      <div class="slip-odds">${cur.toFixed(1)} <small style="font-size:10px;color:rgba(245,237,214,.3)">ODDS</small></div>
+      ${changed?`<div class="slip-note">⚠ Changed from ${s.odds.toFixed(1)}</div>`:''}
+    </div>`;
+  }).join('');
+  body.innerHTML = items + `
+    <div class="stake-label" style="margin-top:10px;">Stake (₨)</div>
+    <input type="number" class="stake-input" id="stake" value="500" min="100" oninput="calcReturn()">
+    <div class="quick-stakes">
+      <button class="qs-btn" onclick="setStake(500)">₨500</button>
+      <button class="qs-btn" onclick="setStake(1000)">₨1K</button>
+      <button class="qs-btn" onclick="setStake(5000)">₨5K</button>
+      <button class="qs-btn" onclick="setStake(10000)">₨10K</button>
+    </div>
+    <div class="potential-return"><span class="pr-label">Potential Return</span><span class="pr-value" id="pr">₨0</span></div>
+    <button class="place-btn" onclick="placeBet()">PLACE BET</button>`;
+  calcReturn();
+}
+
+function setStake(v) { const el=document.getElementById('stake'); if(el){el.value=v;calcReturn();} }
+function calcReturn() {
+  const s=parseFloat(document.getElementById('stake')?.value)||0;
+  const totalOdds=Object.keys(betSlip).reduce((acc,id)=>acc*(odds[id]||betSlip[id].odds),1);
+  const el=document.getElementById('pr');
+  if(el) el.textContent='₨'+Math.round(s*totalOdds).toLocaleString();
+}
+
+function placeBet() {
+  if (!currentUser||!activeRace||!bettingOpen) return;
+  const stake = parseFloat(document.getElementById('stake')?.value)||0;
+  if (stake<100){toast('Min Stake','Minimum bet is ₨100','');return;}
+  if ((currentUser.balance||0)<stake){toast('Insufficient Balance','Top up your account','loss');return;}
+  const users=LS.get('lrc_users')||[];
+  const u=users.find(x=>x.username===currentUser.username);
+  if(!u)return;
+  Object.entries(betSlip).forEach(([id,s])=>{
+    const h=s.horse;
+    const bet={id:Date.now()+'_'+id,raceId:activeRace.id,horseId:id,horse:h.name,odds:odds[id]||s.odds,stake,race:activeRace.number,time:new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}),settled:false};
+    if(!u.bets)u.bets=[];
+    u.bets.push(bet);
+    betPool[id]=(betPool[id]||10)+stake/500;
+    const gBets=LS.get('lrc_global_bets')||[];
+    gBets.unshift({horse:h.name,stake,time:bet.time,race:activeRace.number});
+    LS.set('lrc_global_bets',gBets.slice(0,30));
+  });
+  u.balance=(u.balance||0)-stake;
+  LS.set('lrc_users',users);
+  currentUser=u;
+  renderAuthArea();
+  toast('✅ Bet Placed!','₨'+stake.toLocaleString()+' · '+Object.keys(betSlip).length+' selection(s)','win');
+  betSlip={};
+  renderSlip();
+  renderRunners();
+  renderGlobalBets();
+}
+
+// ========== TOAST ==========
+function toast(title,msg,type){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.innerHTML=`<div class="toast-t">${title}</div><div>${msg}</div>`;
+  c.prepend(t);
+  setTimeout(()=>t.remove(),4000);
+}
+
+// ========== INIT ==========
+initData();
+const sess=LS.get('lrc_session');
+if(sess){const u=(LS.get('lrc_users')||[]).find(x=>x.username===sess);if(u){currentUser=u;renderAuthArea();}}
+loadActiveRace();
+setInterval(()=>{ loadActiveRace(); renderGlobalBets(); },5000);
+renderGlobalBets();
+setInterval(()=>{ if(activeRace){renderRunners();renderTicker();} },3000);
+</script>
+</body>
+</html>

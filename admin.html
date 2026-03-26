@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LRC Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-light:#F0D080;--gold-dark:#8B6914;--green:#0A3D1F;--green-mid:#145228;--red:#C0392B;--red-light:#E74C3C;--cream:#F5EDD6;--dark:#050F08;--card-bg:#0D2818;--border:#2A5C3A;--sidebar-w:240px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Rajdhani',sans-serif;display:flex;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#060F09,#040C07);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.sb-logo{padding:20px 16px;border-bottom:1px solid var(--border);}
+.sb-logo h1{font-family:'Cinzel',serif;font-size:15px;font-weight:900;color:var(--gold);letter-spacing:2px;line-height:1.2;}
+.sb-logo p{font-size:10px;color:rgba(201,168,76,.5);letter-spacing:3px;margin-top:3px;}
+.sb-admin-badge{background:rgba(192,57,43,.3);border:1px solid rgba(192,57,43,.5);color:var(--red-light);font-size:10px;font-weight:700;letter-spacing:2px;padding:2px 8px;border-radius:3px;margin-top:6px;display:inline-block;}
+nav.sb-nav{flex:1;padding:16px 0;overflow-y:auto;}
+.nav-section{font-size:10px;font-weight:700;color:rgba(201,168,76,.4);letter-spacing:3px;text-transform:uppercase;padding:8px 16px 4px;margin-top:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:all .2s;font-size:14px;font-weight:600;color:rgba(245,237,214,.6);border-left:3px solid transparent;}
+.nav-item:hover{background:rgba(30,107,56,.1);color:var(--cream);}
+.nav-item.active{background:rgba(201,168,76,.1);border-left-color:var(--gold);color:var(--gold);}
+.nav-item .icon{font-size:16px;width:22px;text-align:center;}
+.sb-footer{padding:16px;border-top:1px solid var(--border);}
+.sb-user{font-size:12px;color:rgba(245,237,214,.5);}
+.sb-user strong{color:var(--gold);}
+.sb-logout{margin-top:8px;width:100%;background:rgba(192,57,43,.2);border:1px solid rgba(192,57,43,.4);color:var(--red-light);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;padding:7px;border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.sb-logout:hover{background:rgba(192,57,43,.35);}
+/* MAIN CONTENT */
+.main-content{margin-left:var(--sidebar-w);flex:1;padding:0;overflow-y:auto;}
+.topbar{background:linear-gradient(90deg,#060F09,#040C07);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:2px;}
+.topbar-sub{font-size:12px;color:rgba(245,237,214,.4);margin-top:2px;}
+.content-area{padding:28px;}
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.gold::before{background:var(--gold);}
+.stat-card.green::before{background:#27ae60;}
+.stat-card.red::before{background:var(--red-light);}
+.stat-card.blue::before{background:#3498db;}
+.stat-label{font-size:11px;color:rgba(245,237,214,.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.stat-val{font-family:'Cinzel',serif;font-size:28px;font-weight:900;color:var(--cream);}
+.stat-sub{font-size:12px;color:rgba(245,237,214,.4);margin-top:4px;}
+/* SECTION HEADER */
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.section-h{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--gold);letter-spacing:2px;}
+/* CARDS */
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;}
+.card-header{background:linear-gradient(90deg,#0A2810,#0D3518);padding:13px 20px;border-bottom:1px solid var(--gold-dark);display:flex;justify-content:space-between;align-items:center;}
+.card-title{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);font-weight:700;letter-spacing:2px;}
+.card-body{padding:20px;}
+/* TABLES */
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;font-weight:700;color:rgba(201,168,76,.7);letter-spacing:2px;text-transform:uppercase;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);background:rgba(10,40,16,.5);}
+td{padding:11px 12px;border-bottom:1px solid rgba(42,92,58,.3);font-size:13px;vertical-align:middle;}
+tr:hover td{background:rgba(30,107,56,.08);}
+/* BADGES */
+.badge{font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:3px;text-transform:uppercase;}
+.badge.active{background:rgba(39,174,96,.2);color:#4CAF50;border:1px solid #4CAF50;}
+.badge.pending{background:rgba(243,156,18,.2);color:#f39c12;border:1px solid #f39c12;}
+.badge.finished{background:rgba(52,73,94,.3);color:rgba(245,237,214,.5);border:1px solid rgba(52,73,94,.5);}
+.badge.admin{background:rgba(192,57,43,.2);color:var(--red-light);border:1px solid rgba(192,57,43,.5);}
+.badge.user{background:rgba(52,152,219,.2);color:#74b9ff;border:1px solid rgba(52,152,219,.5);}
+/* BUTTONS */
+.btn{border:none;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;padding:8px 16px;border-radius:4px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.btn-gold{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--dark);}
+.btn-gold:hover{background:linear-gradient(135deg,var(--gold),var(--gold-light));}
+.btn-green{background:linear-gradient(135deg,#1a5c2a,#27ae60);color:#fff;border:1px solid #27ae60;}
+.btn-green:hover{background:linear-gradient(135deg,#27ae60,#2ecc71);}
+.btn-red{background:rgba(192,57,43,.3);color:var(--red-light);border:1px solid rgba(192,57,43,.5);}
+.btn-red:hover{background:rgba(192,57,43,.5);}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--cream);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+/* FORMS */
+.form-grid{display:grid;gap:16px;}
+.form-grid-2{grid-template-columns:1fr 1fr;}
+.form-grid-3{grid-template-columns:1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:11px;color:rgba(201,168,76,.7);letter-spacing:2px;text-transform:uppercase;}
+.field input,.field select,.field textarea{background:rgba(5,15,8,.9);border:1px solid var(--border);border-radius:4px;color:var(--cream);font-family:'Rajdhani',sans-serif;font-size:14px;padding:9px 12px;outline:none;transition:border-color .2s;width:100%;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);}
+.field select option{background:#0D2818;}
+.field textarea{resize:vertical;min-height:80px;}
+/* HORSE BUILDER */
+.horse-builder{border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:12px;}
+.hb-header{background:rgba(10,40,16,.5);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.hb-title{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:2px;}
+.horse-row{display:grid;grid-template-columns:32px 1fr 1fr 1fr 80px 70px 80px auto;gap:8px;padding:10px 16px;border-bottom:1px solid rgba(42,92,58,.3);align-items:center;}
+.horse-row input{font-size:12px;padding:6px 8px;}
+.h-num{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold);text-align:center;}
+.rm-horse{background:none;border:none;color:rgba(245,237,214,.3);cursor:pointer;font-size:18px;transition:color .2s;}
+.rm-horse:hover{color:var(--red-light);}
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;gap:10px;}
+.toggle{position:relative;width:44px;height:24px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:rgba(42,92,58,.4);border-radius:12px;transition:.3s;}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--gold);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(20px);}
+/* LOGIN SCREEN */
+.login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#050F08,#0A2010);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.login-box{background:linear-gradient(135deg,#0A2010,#060F09);border:2px solid var(--gold-dark);border-radius:12px;padding:40px;width:380px;text-align:center;box-shadow:0 0 60px rgba(201,168,76,.2);}
+.login-emblem{width:64px;height:64px;background:radial-gradient(circle,var(--gold),var(--gold-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px;border:2px solid var(--gold-light);}
+.login-title{font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:var(--gold);letter-spacing:3px;margin-bottom:4px;}
+.login-sub{font-size:12px;color:rgba(245,237,214,.4);letter-spacing:2px;margin-bottom:28px;}
+.login-field{margin-bottom:14px;text-align:left;}
+.login-field label{display:block;font-size:11px;color:rgba(201,168,76,.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.login-field input{width:100%;background:rgba(5,15,8,.9);border:1px solid var(--border);border-radius:4px;color:var(--cream);font-family:'Rajdhani',sans-serif;font-size:15px;padding:10px 14px;outline:none;}
+.login-field input:focus{border-color:var(--gold);}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-dark));border:none;color:var(--dark);font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:2px;padding:12px;border-radius:5px;cursor:pointer;margin-top:8px;}
+.login-btn:hover{background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--gold));}
+.login-err{color:var(--red-light);font-size:12px;margin-top:10px;display:none;}
+/* TOAST */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:#0A2810;border:1px solid var(--gold-dark);border-left:4px solid var(--gold);color:var(--cream);padding:12px 16px;border-radius:6px;font-size:13px;min-width:270px;box-shadow:0 4px 20px rgba(0,0,0,.6);animation:tIn .3s ease,tOut .3s ease 3.5s forwards;}
+.toast.err{border-left-color:var(--red-light);}
+.toast.ok{border-left-color:#27ae60;}
+.toast-t{font-weight:700;font-family:'Cinzel',serif;margin-bottom:2px;color:var(--gold);}
+@keyframes tIn{from{opacity:0;transform:translateX(100%);}to{opacity:1;transform:translateX(0);}}
+@keyframes tOut{from{opacity:1;}to{opacity:0;}}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:linear-gradient(135deg,#0A2010,#060F09);border:2px solid var(--gold-dark);border-radius:10px;padding:28px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Cinzel',serif;font-size:16px;color:var(--gold);font-weight:700;letter-spacing:2px;margin-bottom:20px;}
+.modal-close-btn{float:right;background:none;border:none;color:rgba(245,237,214,.4);font-size:22px;cursor:pointer;line-height:1;}
+.modal-close-btn:hover{color:var(--red-light);}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);}.main-content{margin-left:0;}.stats-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-emblem">🏇</div>
+    <div class="login-title">LRC ADMIN</div>
+    <div class="login-sub">CONTROL PANEL</div>
+    <div class="login-field"><label>Username</label><input type="text" id="al-user" placeholder="admin"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="al-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <button class="login-btn" onclick="adminLogin()">ACCESS PANEL</button>
+    <div class="login-err" id="al-err">Invalid admin credentials</div>
+    <div style="margin-top:16px;font-size:11px;color:rgba(245,237,214,.3);">← <a href="index.html" style="color:rgba(201,168,76,.5);">Back to main site</a></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div style="font-size:28px;margin-bottom:6px;">🏇</div>
+    <h1>LAHORE RACE CLUB</h1>
+    <p>ADMIN PANEL</p>
+    <div class="sb-admin-badge">ADMINISTRATOR</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-section">Races</div>
+    <div class="nav-item" onclick="showPage('races')"><span class="icon">🏁</span> Manage Races</div>
+    <div class="nav-item" onclick="showPage('add-race')"><span class="icon">➕</span> Add New Race</div>
+    <div class="nav-item" onclick="showPage('live')"><span class="icon">📡</span> Live Control</div>
+    <div class="nav-section">Betting</div>
+    <div class="nav-item" onclick="showPage('bets')"><span class="icon">🎫</span> All Bets</div>
+    <div class="nav-item" onclick="showPage('odds')"><span class="icon">📈</span> Manage Odds</div>
+    <div class="nav-section">Users</div>
+    <div class="nav-item" onclick="showPage('users')"><span class="icon">👥</span> All Users</div>
+    <div class="nav-item" onclick="showPage('add-user')"><span class="icon">👤</span> Add User</div>
+    <div class="nav-section">System</div>
+    <div class="nav-item" onclick="showPage('settings')"><span class="icon">⚙</span> Settings</div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">Logged in as<br><strong id="sb-uname">admin</strong></div>
+    <button class="sb-logout" onclick="adminLogout()">LOGOUT</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="page-title">DASHBOARD</div>
+      <div class="topbar-sub" id="page-sub">Overview of Lahore Race Club</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a href="index.html" target="_blank" class="btn btn-outline btn-sm">🔗 VIEW SITE</a>
+      <div style="font-size:12px;color:rgba(245,237,214,.4);" id="live-clock"></div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card gold">
+          <div class="stat-label">Total Races</div>
+          <div class="stat-val" id="s-races">0</div>
+          <div class="stat-sub" id="s-active-race">0 active</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-val" id="s-users">0</div>
+          <div class="stat-sub">registered bettors</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Total Bets</div>
+          <div class="stat-val" id="s-bets">0</div>
+          <div class="stat-sub">across all races</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Total Pool</div>
+          <div class="stat-val" id="s-pool">₨0</div>
+          <div class="stat-sub">staked today</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- RECENT RACES -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">RECENT RACES</span></div>
+          <table>
+            <thead><tr><th>Race</th><th>Status</th><th>Horses</th><th>Action</th></tr></thead>
+            <tbody id="dash-races"></tbody>
+          </table>
+        </div>
+        <!-- RECENT USERS -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">RECENT USERS</span></div>
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Balance</th></tr></thead>
+            <tbody id="dash-users"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RACES ===== -->
+    <div class="page" id="page-races">
+      <div class="section-header">
+        <div class="section-h">ALL RACES</div>
+        <button class="btn btn-gold" onclick="showPage('add-race')">+ ADD RACE</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>Race Name</th><th>Distance</th><th>Horses</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="races-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== ADD RACE ===== -->
+    <div class="page" id="page-add-race">
+      <div class="section-header"><div class="section-h" id="race-form-title">ADD NEW RACE</div></div>
+      <div class="card">
+        <div class="card-body">
+          <input type="hidden" id="edit-race-id">
+          <div class="form-grid form-grid-2" style="margin-bottom:16px;">
+            <div class="field"><label>Race Name</label><input type="text" id="r-name" placeholder="e.g. Al-Hamra Gold Cup"></div>
+            <div class="field"><label>Race Number</label><input type="number" id="r-num" placeholder="1" min="1"></div>
+            <div class="field"><label>Distance</label><input type="text" id="r-dist" placeholder="e.g. 1600m"></div>
+            <div class="field"><label>Post Time (seconds countdown)</label><input type="number" id="r-time" placeholder="180" value="180" min="60"></div>
+            <div class="field"><label>Race Date</label><input type="date" id="r-date"></div>
+            <div class="field"><label>Status</label>
+              <select id="r-status">
+                <option value="pending">Pending (upcoming)</option>
+                <option value="active">Active (live now)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- HORSE BUILDER -->
+          <div class="horse-builder">
+            <div class="hb-header">
+              <span class="hb-title">🏇 HORSES / RUNNERS</span>
+              <button class="btn btn-gold btn-sm" onclick="addHorseRow()">+ ADD HORSE</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <div style="display:grid;grid-template-columns:32px 1fr 1fr 1fr 80px 70px 80px auto;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:10px;color:rgba(201,168,76,.6);letter-spacing:2px;text-transform:uppercase;min-width:700px;">
+                <div>#</div><div>HORSE NAME</div><div>JOCKEY</div><div>TRAINER</div><div>WEIGHT</div><div>FORM</div><div>ODDS</div><div></div>
+              </div>
+              <div id="horse-rows" style="min-width:700px;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:20px;">
+            <button class="btn btn-green" onclick="saveRace()">💾 SAVE RACE</button>
+            <button class="btn btn-outline" onclick="showPage('races')">CANCEL</button>
+            <button class="btn btn-outline" onclick="resetRaceForm()">RESET FORM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LIVE CONTROL ===== -->
+    <div class="page" id="page-live">
+      <div class="section-header"><div class="section-h">LIVE RACE CONTROL</div></div>
+      <div id="live-status-area"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">SET ACTIVE RACE</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:rgba(245,237,214,.6);margin-bottom:16px;">Select a pending race to go live. Only one race can be active at a time.</p>
+          <div id="live-race-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BETS ===== -->
+    <div class="page" id="page-bets">
+      <div class="section-header"><div class="section-h">ALL BETS</div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>User</th><th>Horse</th><th>Race</th><th>Odds</th><th>Stake</th><th>Status</th><th>Return</th></tr></thead>
+          <tbody id="bets-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== ODDS ===== -->
+    <div class="page" id="page-odds">
+      <div class="section-header"><div class="section-h">MANAGE ODDS</div></div>
+      <div id="odds-area">
+        <div style="color:rgba(245,237,214,.4);padding:40px;text-align:center;">Select a race to manage its odds</div>
+      </div>
+    </div>
+
+    <!-- ===== USERS ===== -->
+    <div class="page" id="page-users">
+      <div class="section-header">
+        <div class="section-h">ALL USERS</div>
+        <button class="btn btn-gold" onclick="showPage('add-user')">+ ADD USER</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Balance</th><th>Bets</th><th>Actions</th></tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== ADD USER ===== -->
+    <div class="page" id="page-add-user">
+      <div class="section-header"><div class="section-h" id="user-form-title">ADD NEW USER</div></div>
+      <div class="card" style="max-width:520px;">
+        <div class="card-body">
+          <input type="hidden" id="edit-user-id">
+          <div class="form-grid" style="gap:14px;">
+            <div class="field"><label>Full Name</label><input type="text" id="u-name" placeholder="Muhammad Ali"></div>
+            <div class="field"><label>Username</label><input type="text" id="u-user" placeholder="username"></div>
+            <div class="field"><label>Password</label><input type="password" id="u-pass" placeholder="min 6 characters"></div>
+            <div class="field"><label>Role</label>
+              <select id="u-role"><option value="user">User (Bettor)</option><option value="admin">Admin</option></select>
+            </div>
+            <div class="field"><label>Starting Balance (₨)</label><input type="number" id="u-balance" value="10000" min="0"></div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:20px;">
+            <button class="btn btn-green" onclick="saveUser()">💾 SAVE USER</button>
+            <button class="btn btn-outline" onclick="showPage('users')">CANCEL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="page" id="page-settings">
+      <div class="section-header"><div class="section-h">SYSTEM SETTINGS</div></div>
+      <div class="card" style="max-width:520px;">
+        <div class="card-header"><span class="card-title">SITE SETTINGS</span></div>
+        <div class="card-body">
+          <div class="form-grid" style="gap:14px;">
+            <div class="field"><label>Club Name</label><input type="text" id="cfg-name" value="Lahore Race Club"></div>
+            <div class="field"><label>Min Bet (₨)</label><input type="number" id="cfg-min" value="100"></div>
+            <div class="field"><label>Max Bet (₨)</label><input type="number" id="cfg-max" value="100000"></div>
+            <div class="field"><label>New User Bonus (₨)</label><input type="number" id="cfg-bonus" value="10000"></div>
+            <div class="field">
+              <label>Auto Odds Update</label>
+              <div class="toggle-wrap">
+                <label class="toggle"><input type="checkbox" id="cfg-auto-odds" checked><span class="toggle-slider"></span></label>
+                <span style="font-size:13px;color:rgba(245,237,214,.7);">Enabled</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-green" style="margin-top:20px;" onclick="saveSettings()">💾 SAVE SETTINGS</button>
+        </div>
+      </div>
+      <div class="card" style="max-width:520px;margin-top:16px;">
+        <div class="card-header"><span class="card-title">DANGER ZONE</span></div>
+        <div class="card-body">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-red" onclick="clearAllBets()">🗑 Clear All Bets</button>
+            <button class="btn btn-red" onclick="clearAllRaces()">🗑 Clear All Races</button>
+            <button class="btn btn-red" onclick="resetAllData()">⚠ Reset All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT USER MODAL -->
+<div class="modal-overlay" id="edit-user-modal">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal('edit-user-modal')">×</button>
+    <div class="modal-title">EDIT USER</div>
+    <input type="hidden" id="eu-idx">
+    <div class="form-grid" style="gap:12px;">
+      <div class="field"><label>Full Name</label><input type="text" id="eu-name"></div>
+      <div class="field"><label>Username</label><input type="text" id="eu-user"></div>
+      <div class="field"><label>New Password (leave blank to keep)</label><input type="password" id="eu-pass" placeholder="••••••••"></div>
+      <div class="field"><label>Role</label><select id="eu-role"><option value="user">User</option><option value="admin">Admin</option></select></div>
+      <div class="field"><label>Balance (₨)</label><input type="number" id="eu-balance"></div>
+    </div>
+    <button class="btn btn-green" style="margin-top:16px;width:100%;" onclick="updateUser()">UPDATE USER</button>
+  </div>
+</div>
+
+<!-- EDIT ODDS MODAL -->
+<div class="modal-overlay" id="edit-odds-modal">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal('edit-odds-modal')">×</button>
+    <div class="modal-title">EDIT ODDS — <span id="eo-race-name"></span></div>
+    <div id="eo-horses"></div>
+    <button class="btn btn-green" style="margin-top:16px;width:100%;" onclick="saveOdds()">SAVE ODDS</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ========== STORAGE ==========
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+function initData(){
+  if(!LS.get('lrc_users'))LS.set('lrc_users',[{name:'Admin',username:'admin',password:'admin123',role:'admin',balance:999999,bets:[]}]);
+  if(!LS.get('lrc_races'))LS.set('lrc_races',[]);
+  if(!LS.get('lrc_global_bets'))LS.set('lrc_global_bets',[]);
+}
+initData();
+let currentAdmin=null;
+let editingRaceId=null;
+let horseCounter=0;
+
+// ========== AUTH ==========
+function adminLogin(){
+  const u=document.getElementById('al-user').value.trim();
+  const p=document.getElementById('al-pass').value.trim();
+  const users=LS.get('lrc_users')||[];
+  const user=users.find(x=>x.username===u&&x.password===p&&x.role==='admin');
+  if(!user){document.getElementById('al-err').style.display='block';return;}
+  currentAdmin=user;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('sb-uname').textContent=user.name;
+  refreshAll();
+}
+function adminLogout(){currentAdmin=null;document.getElementById('login-screen').style.display='flex';}
+
+// ========== NAVIGATION ==========
+const pageMap={'dashboard':'DASHBOARD','races':'MANAGE RACES','add-race':'ADD RACE','live':'LIVE CONTROL','bets':'ALL BETS','odds':'MANAGE ODDS','users':'ALL USERS','add-user':'ADD USER','settings':'SETTINGS'};
+const subMap={'dashboard':'Overview of Lahore Race Club','races':'View and manage all races','add-race':'Create a new race with runners','live':'Control which race is active','bets':'All placed bets across races','odds':'Manually adjust odds','users':'Manage bettor accounts','add-user':'Create a new user account','settings':'Site configuration'};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.textContent.trim()===document.querySelector('.nav-item[onclick*="'+id+'"]')?.textContent?.trim())n.classList.add('active');});
+  document.querySelector(`.nav-item[onclick="showPage('${id}')"]`)?.classList.add('active');
+  document.getElementById('page-title').textContent=pageMap[id]||id.toUpperCase();
+  document.getElementById('page-sub').textContent=subMap[id]||'';
+  if(id==='dashboard')renderDashboard();
+  if(id==='races')renderRaces();
+  if(id==='users')renderUsers();
+  if(id==='bets')renderBets();
+  if(id==='live')renderLive();
+  if(id==='odds')renderOddsPage();
+  if(id==='add-race'){document.getElementById('race-form-title').textContent='ADD NEW RACE';editingRaceId=null;document.getElementById('edit-race-id').value='';resetRaceForm();}
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard(){
+  const races=LS.get('lrc_races')||[];
+  const users=LS.get('lrc_users')||[];
+  const bets=users.flatMap(u=>u.bets||[]);
+  const pool=bets.reduce((a,b)=>a+(b.stake||0),0);
+  const activeR=races.filter(r=>r.status==='active');
+  document.getElementById('s-races').textContent=races.length;
+  document.getElementById('s-active-race').textContent=activeR.length+' active';
+  document.getElementById('s-users').textContent=users.filter(u=>u.role!=='admin').length;
+  document.getElementById('s-bets').textContent=bets.length;
+  document.getElementById('s-pool').textContent='₨'+Math.round(pool/1000)+'K';
+  document.getElementById('dash-races').innerHTML=races.slice(-5).reverse().map(r=>`<tr>
+    <td style="font-family:Cinzel,serif;color:var(--gold)">${r.name}</td>
+    <td><span class="badge ${r.status}">${r.status}</span></td>
+    <td>${(r.horses||[]).length}</td>
+    <td><button class="btn btn-outline btn-sm" onclick="editRace('${r.id}')">Edit</button></td>
+  </tr>`).join('')||'<tr><td colspan="4" style="color:rgba(245,237,214,.3);text-align:center;padding:20px;">No races yet</td></tr>';
+  document.getElementById('dash-users').innerHTML=users.slice(-6).reverse().map(u=>`<tr>
+    <td style="font-weight:700">${u.name}</td>
+    <td><span class="badge ${u.role}">${u.role}</span></td>
+    <td style="color:var(--gold)">₨${(u.balance||0).toLocaleString()}</td>
+  </tr>`).join('');
+}
+
+// ========== RACES ==========
+function renderRaces(){
+  const races=LS.get('lrc_races')||[];
+  document.getElementById('races-tbody').innerHTML=races.length?races.map(r=>`<tr>
+    <td style="font-family:Cinzel,serif;color:var(--gold);font-size:16px;">${r.number||'—'}</td>
+    <td><strong>${r.name}</strong><div style="font-size:11px;color:rgba(245,237,214,.4);">${r.distance||''}</div></td>
+    <td>${r.distance||'—'}</td>
+    <td>${(r.horses||[]).length}</td>
+    <td><span class="badge ${r.status}">${r.status}</span></td>
+    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="editRace('${r.id}')">✏ Edit</button>
+      ${r.status==='pending'?`<button class="btn btn-green btn-sm" onclick="activateRace('${r.id}')">▶ Activate</button>`:''}
+      ${r.status==='active'?`<button class="btn btn-sm" style="background:rgba(192,57,43,.3);color:var(--red-light);border:1px solid rgba(192,57,43,.5);" onclick="deactivateRace('${r.id}')">⏹ Stop</button>`:''}
+      <button class="btn btn-red btn-sm" onclick="deleteRace('${r.id}')">🗑</button>
+    </td>
+  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:40px;color:rgba(245,237,214,.3);">No races yet. <a onclick="showPage(\'add-race\')" style="color:var(--gold);cursor:pointer;">Add one →</a></td></tr>';
+}
+
+function editRace(id){
+  const races=LS.get('lrc_races')||[];
+  const r=races.find(x=>x.id===id);
+  if(!r)return;
+  editingRaceId=id;
+  document.getElementById('race-form-title').textContent='EDIT RACE';
+  document.getElementById('edit-race-id').value=id;
+  document.getElementById('r-name').value=r.name||'';
+  document.getElementById('r-num').value=r.number||'';
+  document.getElementById('r-dist').value=r.distance||'';
+  document.getElementById('r-time').value=r.postTime||180;
+  document.getElementById('r-date').value=r.date||'';
+  document.getElementById('r-status').value=r.status||'pending';
+  document.getElementById('horse-rows').innerHTML='';
+  horseCounter=0;
+  (r.horses||[]).forEach(h=>addHorseRow(h));
+  showPage('add-race');
+  document.getElementById('race-form-title').textContent='EDIT RACE';
+}
+
+function saveRace(){
+  const name=document.getElementById('r-name').value.trim();
+  if(!name){toast('Error','Race name is required','err');return;}
+  const rows=document.querySelectorAll('.horse-row');
+  const horses=[];
+  rows.forEach((row,i)=>{
+    const inputs=row.querySelectorAll('input');
+    const hname=inputs[0]?.value.trim();
+    if(!hname)return;
+    horses.push({
+      id:'h_'+Date.now()+'_'+i,
+      number:i+1,
+      name:hname,
+      jockey:inputs[1]?.value||'',
+      trainer:inputs[2]?.value||'',
+      weight:inputs[3]?.value||'55',
+      form:inputs[4]?.value||'LLWP',
+      odds:parseFloat(inputs[5]?.value)||5.0,
+      pool:20,
+    });
+  });
+  if(horses.length<2){toast('Error','Add at least 2 horses','err');return;}
+  const races=LS.get('lrc_races')||[];
+  const eId=document.getElementById('edit-race-id').value;
+  if(eId){
+    const idx=races.findIndex(r=>r.id===eId);
+    if(idx>=0){
+      races[idx]={...races[idx],name,number:document.getElementById('r-num').value,distance:document.getElementById('r-dist').value,postTime:parseInt(document.getElementById('r-time').value)||180,date:document.getElementById('r-date').value,status:document.getElementById('r-status').value,horses};
+      LS.set('lrc_races',races);
+      toast('Updated!','Race updated successfully','ok');
+    }
+  } else {
+    const newRace={id:'race_'+Date.now(),name,number:document.getElementById('r-num').value,distance:document.getElementById('r-dist').value,postTime:parseInt(document.getElementById('r-time').value)||180,date:document.getElementById('r-date').value,status:document.getElementById('r-status').value,horses,created:Date.now()};
+    if(newRace.status==='active'){races.forEach(r=>{if(r.status==='active')r.status='pending';});}
+    races.push(newRace);
+    LS.set('lrc_races',races);
+    toast('Race Added!',name+' with '+horses.length+' runners','ok');
+  }
+  showPage('races');
+}
+
+function addHorseRow(h=null){
+  horseCounter++;
+  const n=horseCounter;
+  const row=document.createElement('div');
+  row.className='horse-row';
+  row.dataset.rowId=n;
+  row.innerHTML=`
+    <div class="h-num">${n}</div>
+    <input type="text" placeholder="Horse name" value="${h?.name||''}" class="field input">
+    <input type="text" placeholder="Jockey" value="${h?.jockey||''}" class="field input">
+    <input type="text" placeholder="Trainer" value="${h?.trainer||''}" class="field input">
+    <input type="number" placeholder="55" value="${h?.weight||'55'}" min="50" max="65" step="0.5" class="field input">
+    <input type="text" placeholder="WPLW" value="${h?.form||'WPLW'}" maxlength="6" class="field input">
+    <input type="number" placeholder="5.0" value="${h?.odds||'5.0'}" min="1.1" max="100" step="0.1" class="field input">
+    <button class="rm-horse" onclick="this.closest('.horse-row').remove()">×</button>
+  `;
+  document.getElementById('horse-rows').appendChild(row);
+}
+
+function resetRaceForm(){
+  document.getElementById('r-name').value='';document.getElementById('r-num').value='';
+  document.getElementById('r-dist').value='';document.getElementById('r-time').value='180';
+  document.getElementById('r-date').value='';document.getElementById('r-status').value='pending';
+  document.getElementById('horse-rows').innerHTML='';horseCounter=0;
+  for(let i=0;i<4;i++)addHorseRow();
+}
+
+function deleteRace(id){
+  if(!confirm('Delete this race?'))return;
+  let races=LS.get('lrc_races')||[];
+  LS.set('lrc_races',races.filter(r=>r.id!==id));
+  toast('Deleted','Race removed','err');renderRaces();
+}
+
+function activateRace(id){
+  const races=LS.get('lrc_races')||[];
+  races.forEach(r=>{if(r.status==='active')r.status='pending';});
+  const r=races.find(x=>x.id===id);
+  if(r){r.status='active';}
+  LS.set('lrc_races',races);
+  toast('Race Activated!',r?.name+' is now LIVE','ok');
+  renderRaces();
+}
+
+function deactivateRace(id){
+  const races=LS.get('lrc_races')||[];
+  const r=races.find(x=>x.id===id);
+  if(r)r.status='finished';
+  LS.set('lrc_races',races);
+  toast('Race Stopped',r?.name+' set to finished','');
+  renderRaces();
+}
+
+// ========== LIVE CONTROL ==========
+function renderLive(){
+  const races=LS.get('lrc_races')||[];
+  const active=races.find(r=>r.status==='active');
+  const area=document.getElementById('live-status-area');
+  if(active){
+    area.innerHTML=`<div class="card" style="border-color:var(--gold);margin-bottom:20px;">
+      <div class="card-header" style="background:rgba(201,168,76,.1);">
+        <span class="card-title" style="color:var(--gold-light);">🔴 CURRENTLY LIVE</span>
+        <span class="badge active">ACTIVE</span>
+      </div>
+      <div class="card-body">
+        <div style="font-family:Cinzel,serif;font-size:22px;font-weight:700;color:var(--cream);margin-bottom:8px;">${active.name}</div>
+        <div style="font-size:13px;color:rgba(245,237,214,.6);">Race #${active.number} · ${active.distance} · ${active.horses.length} runners</div>
+        <div style="margin-top:16px;display:flex;gap:12px;">
+          <button class="btn btn-red" onclick="deactivateRace('${active.id}');renderLive();">⏹ STOP RACE</button>
+          <button class="btn btn-outline" onclick="editRace('${active.id}')">✏ Edit Race</button>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    area.innerHTML=`<div style="background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);border-radius:8px;padding:16px;margin-bottom:20px;color:var(--red-light);font-size:13px;">⚠ No race is currently active. Select a pending race below to go live.</div>`;
+  }
+  const pending=races.filter(r=>r.status==='pending');
+  document.getElementById('live-race-list').innerHTML=pending.length?pending.map(r=>`<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <div style="font-family:Cinzel,serif;font-weight:700;color:var(--cream);">${r.name}</div>
+      <div style="font-size:12px;color:rgba(245,237,214,.4);margin-top:3px;">Race #${r.number} · ${r.distance} · ${r.horses.length} horses</div>
+    </div>
+    <button class="btn btn-green" onclick="activateRace('${r.id}');renderLive();">▶ GO LIVE</button>
+  </div>`).join(''):'<div style="text-align:center;padding:30px;color:rgba(245,237,214,.3);">No pending races. <a onclick="showPage(\'add-race\')" style="color:var(--gold);cursor:pointer;">Add one →</a></div>';
+}
+
+// ========== ODDS ==========
+function renderOddsPage(){
+  const races=LS.get('lrc_races')||[];
+  document.getElementById('odds-area').innerHTML=`
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header"><span class="card-title">SELECT RACE</span></div>
+      <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;">
+        ${races.map(r=>`<button class="btn btn-outline" onclick="openOddsEditor('${r.id}')">${r.name} <span class="badge ${r.status}" style="margin-left:6px;">${r.status}</span></button>`).join('')||'<span style="color:rgba(245,237,214,.3);">No races available</span>'}
+      </div>
+    </div>`;
+}
+
+function openOddsEditor(raceId){
+  const races=LS.get('lrc_races')||[];
+  const r=races.find(x=>x.id===raceId);
+  if(!r)return;
+  document.getElementById('eo-race-name').textContent=r.name;
+  document.getElementById('eo-horses').innerHTML=r.horses.map(h=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(42,92,58,.3);">
+      <div><div style="font-weight:700;font-family:Cinzel,serif;">${h.name}</div><div style="font-size:11px;color:rgba(245,237,214,.4);">${h.jockey}</div></div>
+      <input type="number" id="odds-${h.id}" value="${h.odds}" min="1.1" max="99" step="0.1" style="width:90px;background:rgba(5,15,8,.9);border:1px solid var(--border);border-radius:4px;color:var(--gold-light);font-family:Cinzel,serif;font-size:18px;font-weight:700;padding:6px;text-align:center;outline:none;">
+    </div>`).join('');
+  document.getElementById('eo-horses').dataset.raceId=raceId;
+  document.getElementById('edit-odds-modal').classList.add('show');
+}
+
+function saveOdds(){
+  const raceId=document.getElementById('eo-horses').dataset.raceId;
+  const races=LS.get('lrc_races')||[];
+  const r=races.find(x=>x.id===raceId);
+  if(!r)return;
+  r.horses.forEach(h=>{
+    const el=document.getElementById('odds-'+h.id);
+    if(el)h.odds=parseFloat(el.value)||h.odds;
+  });
+  LS.set('lrc_races',races);
+  closeModal('edit-odds-modal');
+  toast('Odds Updated!','Odds saved for '+r.name,'ok');
+}
+
+// ========== USERS ==========
+function renderUsers(){
+  const users=LS.get('lrc_users')||[];
+  document.getElementById('users-tbody').innerHTML=users.map((u,i)=>`<tr>
+    <td style="font-weight:700">${u.name}</td>
+    <td style="color:rgba(245,237,214,.6);">@${u.username}</td>
+    <td><span class="badge ${u.role}">${u.role}</span></td>
+    <td style="color:var(--gold);font-weight:700;">₨${(u.balance||0).toLocaleString()}</td>
+    <td>${(u.bets||[]).length}</td>
+    <td style="display:flex;gap:6px;">
+      <button class="btn btn-outline btn-sm" onclick="openEditUser(${i})">✏ Edit</button>
+      ${u.role!=='admin'?`<button class="btn btn-red btn-sm" onclick="deleteUser(${i})">🗑</button>`:''}
+    </td>
+  </tr>`).join('');
+}
+
+function openEditUser(idx){
+  const u=(LS.get('lrc_users')||[])[idx];
+  if(!u)return;
+  document.getElementById('eu-idx').value=idx;
+  document.getElementById('eu-name').value=u.name;
+  document.getElementById('eu-user').value=u.username;
+  document.getElementById('eu-pass').value='';
+  document.getElementById('eu-role').value=u.role;
+  document.getElementById('eu-balance').value=u.balance||0;
+  document.getElementById('edit-user-modal').classList.add('show');
+}
+
+function updateUser(){
+  const idx=parseInt(document.getElementById('eu-idx').value);
+  const users=LS.get('lrc_users')||[];
+  if(!users[idx])return;
+  users[idx].name=document.getElementById('eu-name').value.trim()||users[idx].name;
+  users[idx].username=document.getElementById('eu-user').value.trim()||users[idx].username;
+  const np=document.getElementById('eu-pass').value;
+  if(np.length>=6)users[idx].password=np;
+  users[idx].role=document.getElementById('eu-role').value;
+  users[idx].balance=parseFloat(document.getElementById('eu-balance').value)||0;
+  LS.set('lrc_users',users);
+  closeModal('edit-user-modal');
+  toast('User Updated!',users[idx].name+' saved','ok');
+  renderUsers();
+}
+
+function saveUser(){
+  const name=document.getElementById('u-name').value.trim();
+  const uname=document.getElementById('u-user').value.trim();
+  const pass=document.getElementById('u-pass').value.trim();
+  if(!name||!uname||!pass){toast('Error','All fields required','err');return;}
+  if(pass.length<6){toast('Error','Password min 6 chars','err');return;}
+  const users=LS.get('lrc_users')||[];
+  if(users.find(u=>u.username===uname)){toast('Error','Username taken','err');return;}
+  users.push({name,username:uname,password:pass,role:document.getElementById('u-role').value,balance:parseFloat(document.getElementById('u-balance').value)||10000,bets:[]});
+  LS.set('lrc_users',users);
+  toast('User Created!',name+' added','ok');
+  showPage('users');
+}
+
+function deleteUser(idx){
+  const users=LS.get('lrc_users')||[];
+  if(users[idx]?.role==='admin'){toast('Cannot Delete','Cannot delete admin','err');return;}
+  if(!confirm('Delete user '+users[idx]?.name+'?'))return;
+  users.splice(idx,1);
+  LS.set('lrc_users',users);
+  toast('Deleted','User removed','');
+  renderUsers();
+}
+
+// ========== BETS ==========
+function renderBets(){
+  const users=LS.get('lrc_users')||[];
+  const allBets=users.flatMap(u=>(u.bets||[]).map(b=>({...b,userName:u.name,username:u.username})));
+  allBets.sort((a,b)=>(b.id||0).toString().localeCompare((a.id||0).toString()));
+  document.getElementById('bets-tbody').innerHTML=allBets.length?allBets.map(b=>`<tr>
+    <td><strong>${b.userName}</strong><div style="font-size:10px;color:rgba(245,237,214,.3);">@${b.username}</div></td>
+    <td style="font-family:Cinzel,serif;">${b.horse}</td>
+    <td>Race ${b.race}</td>
+    <td style="color:var(--gold-light);font-family:Cinzel,serif;">${(b.odds||0).toFixed(1)}</td>
+    <td style="color:var(--gold);">₨${(b.stake||0).toLocaleString()}</td>
+    <td><span class="badge ${b.settled?(b.result==='win'?'active':''):'pending'}">${b.settled?(b.result||'settled'):'pending'}</span></td>
+    <td style="color:${b.result==='win'?'#4CAF50':'rgba(245,237,214,.4)'};">${b.return?'₨'+b.return.toLocaleString():'—'}</td>
+  </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;padding:40px;color:rgba(245,237,214,.3);">No bets placed yet</td></tr>';
+}
+
+// ========== SETTINGS ==========
+function saveSettings(){toast('Settings Saved!','Configuration updated','ok');}
+function clearAllBets(){if(!confirm('Clear all bets?'))return;const users=LS.get('lrc_users')||[];users.forEach(u=>u.bets=[]);LS.set('lrc_users',users);LS.set('lrc_global_bets',[]);toast('Cleared','All bets removed','');}
+function clearAllRaces(){if(!confirm('Delete all races?'))return;LS.set('lrc_races',[]);toast('Cleared','All races removed','');}
+function resetAllData(){if(!confirm('RESET ALL DATA? This cannot be undone!'))return;['lrc_races','lrc_global_bets'].forEach(k=>localStorage.removeItem(k));const users=LS.get('lrc_users')||[];users.forEach(u=>{if(u.role!=='admin'){users.splice(users.indexOf(u),1);}else{u.bets=[];}});LS.set('lrc_users',users);toast('Reset','All data reset','err');}
+
+// ========== UTILS ==========
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function toast(title,msg,type){const c=document.getElementById('toasts');const t=document.createElement('div');t.className='toast '+(type||'');t.innerHTML=`<div class="toast-t">${title}</div><div>${msg}</div>`;c.prepend(t);setTimeout(()=>t.remove(),4000);}
+function refreshAll(){renderDashboard();}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+// CLOCK
+setInterval(()=>{document.getElementById('live-clock').textContent=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+
+// Auto-check session
+const sess=LS.get('lrc_session');
+if(sess){const u=(LS.get('lrc_users')||[]).find(x=>x.username===sess&&x.role==='admin');if(u){currentAdmin=u;document.getElementById('login-screen').style.display='none';document.getElementById('sb-uname').textContent=u.name;renderDashboard();}}
+
+// Init with sample horses in form
+resetRaceForm();
+</script>
+</body>
+</html>
